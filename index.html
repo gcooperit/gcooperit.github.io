@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ry="2026">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -205,6 +205,24 @@
     .services-note { margin-top: 1.5rem; padding: 1rem 1.4rem; background: rgba(142,80,35,0.08); border-radius: 6px; border-left: 3px solid var(--accent); font-size: 0.85rem; color: var(--muted); }
     .services-note strong { color: var(--dark); }
 
+    /* RATE YEAR TOGGLE (2026 / 2027) */
+    html[data-ry="2026"] .y27, html[data-ry="2027"] .y26 { display: none !important; }
+    html.ry-locked .pre-only { display: none !important; }
+    .rate-year-bar { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; margin: -1.6rem 0 2.2rem; }
+    .rate-toggle { display: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 4px; gap: 4px; }
+    html.js .rate-toggle { display: inline-flex; }
+    .rate-toggle button { font-family: var(--font-body); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: transparent; border: none; border-radius: 999px; padding: 0.45rem 1.1rem; cursor: pointer; transition: background 0.2s, color 0.2s; }
+    .rate-toggle button:hover { color: var(--accent); }
+    .rate-toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+    .rate-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .rate-year-note { font-size: 0.8rem; font-weight: 600; color: var(--sage); }
+    .tax-tag { display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; color: var(--sage); background: rgba(94,114,96,0.12); padding: 0.15rem 0.5rem; border-radius: 3px; margin: 0.2rem 0 0.6rem; }
+    .tax-tag.maybe { background: transparent; border: 1px dashed rgba(94,114,96,0.45); }
+    .flat-item .tax-tag { margin: 0.35rem 0 0; }
+    .tax-box p:last-child { margin-bottom: 0; }
+    .mod-fine { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--muted); line-height: 1.55; }
+    .mod-fine strong { color: var(--dark); font-weight: 700; }
+
     /* PROCESS */
     #process { background: var(--bg-card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
     .process-steps { display: flex; flex-direction: column; gap: 0; }
@@ -399,6 +417,23 @@
       .mod-row span:last-child { font-size: 0.8rem; }
     }
   </style>
+  <script>
+    /* Pick which year's rates to show before the page paints.
+       Before Jan 1, 2027 (Eastern): 2026 by default, toggle available,
+       ?rates=2027 opens straight to the 2027 view.
+       On/after Jan 1, 2027: always 2027, toggle hidden. */
+    (function () {
+      var d = document.documentElement, y = '2026';
+      d.classList.add('js');
+      if (Date.now() >= Date.parse('2027-01-01T05:00:00Z')) {
+        y = '2027';
+        d.classList.add('ry-locked');
+      } else {
+        try { if (new URLSearchParams(location.search).get('rates') === '2027') y = '2027'; } catch (e) {}
+      }
+      d.setAttribute('data-ry', y);
+    })();
+  </script>
 </head>
 <body>
 
@@ -524,11 +559,19 @@
   <div class="section-inner">
     <div class="section-label">Pricing</div>
     <h2 class="section-title">Services &amp; Rates</h2>
-    <p class="section-sub">All rates effective January 2026. Time billed accurately to the minute.</p>
+    <p class="section-sub"><span class="y26">All rates effective January 2026.</span><span class="y27">All rates effective January 1, 2027.</span> Time billed accurately to the minute. Prices shown before Maryland sales tax.</p>
+    <div class="rate-year-bar pre-only">
+      <div class="rate-toggle" role="group" aria-label="Show rates for year">
+        <button type="button" data-year="2026" aria-pressed="true">2026 Rates</button>
+        <button type="button" data-year="2027" aria-pressed="false">2027 Rates</button>
+      </div>
+      <span class="rate-year-note y27">New rates take effect January 1, 2027. Work through December 31, 2026 is billed at 2026 rates.</span>
+    </div>
     <div class="tiers-grid">
       <div class="tier-card">
         <div class="tier-number">Tier 01</div>
-        <div class="tier-rate">$30&ndash;$40<span style="font-size:1rem;font-weight:400;color:var(--muted)">/hr</span></div>
+        <div class="tier-rate"><span class="y26">$30&ndash;$40</span><span class="y27">$35&ndash;$45</span><span style="font-size:1rem;font-weight:400;color:var(--muted)">/hr</span></div>
+        <span class="tax-tag maybe">+3% MD sales tax on computer setup &amp; software installs only</span>
         <div class="tier-name">Basic Support</div>
         <ul class="tier-items">
           <li>Computer setup &amp; configuration</li>
@@ -541,7 +584,8 @@
       </div>
       <div class="tier-card">
         <div class="tier-number">Tier 02</div>
-        <div class="tier-rate">$40&ndash;$50<span style="font-size:1rem;font-weight:400;color:var(--muted)">/hr</span></div>
+        <div class="tier-rate"><span class="y26">$40&ndash;$50</span><span class="y27">$45&ndash;$60</span><span style="font-size:1rem;font-weight:400;color:var(--muted)">/hr</span></div>
+        <span class="tax-tag">+3% MD sales tax</span>
         <div class="tier-name">Web &amp; General IT</div>
         <ul class="tier-items">
           <li>Website design &amp; development</li>
@@ -554,7 +598,8 @@
       </div>
       <div class="tier-card">
         <div class="tier-number">Tier 03</div>
-        <div class="tier-rate">$50&ndash;$60<span style="font-size:1rem;font-weight:400;color:var(--muted)">/hr</span></div>
+        <div class="tier-rate"><span class="y26">$50&ndash;$60</span><span class="y27">$60&ndash;$75</span><span style="font-size:1rem;font-weight:400;color:var(--muted)">/hr</span></div>
+        <span class="tax-tag">+3% MD sales tax</span>
         <div class="tier-name">Advanced IT &amp; Infrastructure</div>
         <ul class="tier-items">
           <li>Server setup &amp; administration</li>
@@ -567,7 +612,8 @@
       </div>
       <div class="tier-card">
         <div class="tier-number">Tier 04</div>
-        <div class="tier-rate">$60&ndash;$70<span style="font-size:1rem;font-weight:400;color:var(--muted)">/hr</span></div>
+        <div class="tier-rate"><span class="y26">$60&ndash;$70</span><span class="y27">$75&ndash;$90</span><span style="font-size:1rem;font-weight:400;color:var(--muted)">/hr</span></div>
+        <span class="tax-tag">+3% MD sales tax</span>
         <div class="tier-name">Custom Development</div>
         <ul class="tier-items">
           <li>Custom web applications</li>
@@ -584,34 +630,38 @@
       <h3>Flat-Rate Services</h3>
       <p>Select services are available at a flat rate rather than hourly. Discounts do not apply to flat-rate items. Where noted, hardware costs are not included and are separate.</p>
       <div class="flat-items">
-        <div class="flat-item"><div class="flat-item-name">DVD / Media Conversion</div><div class="flat-item-price">$10 per disc</div><div class="flat-item-note">Digitization of physical media</div></div>
+        <div class="flat-item"><div class="flat-item-name">DVD / Media Conversion</div><div class="flat-item-price">$10 per disc</div><div class="flat-item-note">Digitization of physical media</div><span class="tax-tag">+3% MD sales tax</span></div>
         <div class="flat-item"><div class="flat-item-name">File Conversion &amp; Upscaling</div><div class="flat-item-price">$15&ndash;$50 per file</div><div class="flat-item-note">Rate varies by length and edit complexity</div></div>
-        <div class="flat-item"><div class="flat-item-name">User Manual / Guide Creation</div><div class="flat-item-price">$25 per document</div><div class="flat-item-note">Includes 2 free revisions</div></div>
-        <div class="flat-item"><div class="flat-item-name">AV &amp; IT Systems Guide</div><div class="flat-item-price">$25 per document</div><div class="flat-item-note">Includes 2 additional revisions</div></div>
+        <div class="flat-item"><div class="flat-item-name">User Manual / Guide Creation</div><div class="flat-item-price"><span class="y26">$25 per document</span><span class="y27">$50&ndash;$75 per document</span></div><div class="flat-item-note">Includes 2 free revisions</div></div>
+        <div class="flat-item"><div class="flat-item-name">AV &amp; IT Systems Guide</div><div class="flat-item-price"><span class="y26">$25 per document</span><span class="y27">$50&ndash;$75 per document</span></div><div class="flat-item-note">Includes 2 additional revisions</div></div>
         <div class="flat-item"><div class="flat-item-name">Storage Upgrade</div><div class="flat-item-price">$60&ndash;$90</div><div class="flat-item-note">Hardware not included. Lower end: simple swap &middot; Upper end: full overhaul</div></div>
         <div class="flat-item"><div class="flat-item-name">PC Cleaning &amp; Cable Management</div><div class="flat-item-price">$35&ndash;$60</div><div class="flat-item-note">Lower end: light cleaning &middot; Upper end: full teardown &amp; cable management</div></div>
         <div class="flat-item"><div class="flat-item-name">Memory Upgrade</div><div class="flat-item-price">$40&ndash;$60</div><div class="flat-item-note">Hardware not included</div></div>
-        <div class="flat-item"><div class="flat-item-name">Virus &amp; Malware Removal</div><div class="flat-item-price">$25&ndash;$75</div><div class="flat-item-note">Lower end: clean scan &middot; Upper end: heavy infection requiring extensive work</div></div>
-        <div class="flat-item"><div class="flat-item-name">Parts Consultation</div><div class="flat-item-price">$35&ndash;$60</div><div class="flat-item-note">Help finding a prebuilt, laptop, or individual components that fit your needs and budget</div></div>
-        <div class="flat-item"><div class="flat-item-name">PC Build</div><div class="flat-item-price">$75&ndash;$175</div><div class="flat-item-note">Hardware not included. Lower end: parts provided, straightforward assembly &middot; Upper end: full spec research, sourcing, assembly, OS install &amp; setup</div></div>
+        <div class="flat-item"><div class="flat-item-name">Virus &amp; Malware Removal</div><div class="flat-item-price"><span class="y26">$25&ndash;$75</span><span class="y27">$40&ndash;$75</span></div><div class="flat-item-note">Lower end: clean scan &middot; Upper end: heavy infection requiring extensive work</div></div>
+        <div class="flat-item"><div class="flat-item-name">Parts Consultation</div><div class="flat-item-price">$35&ndash;$60</div><div class="flat-item-note">Help finding a prebuilt, laptop, or individual components that fit your needs and budget</div><span class="tax-tag">+3% MD sales tax</span></div>
+        <div class="flat-item"><div class="flat-item-name">PC Build</div><div class="flat-item-price">$75&ndash;$175</div><div class="flat-item-note">Hardware not included. Lower end: parts provided, straightforward assembly &middot; Upper end: full spec research, sourcing, assembly, OS install &amp; setup</div><span class="tax-tag maybe">+3% MD sales tax on OS install &amp; setup only</span></div>
       </div>
     </div>
 
     <div class="flat-box">
       <h3>Hardware Procurement</h3>
-      <p>When hardware, software licenses, or equipment is researched, sourced, and purchased on a client&rsquo;s behalf, a procurement fee of <strong style="color:var(--accent)">15% of the goods total</strong> is applied. This covers vendor research, ordering, coordination, and accountability for the purchase.</p>
+      <p>When hardware, software licenses, or equipment is researched, sourced, and purchased on a client&rsquo;s behalf, a procurement fee of <strong style="color:var(--accent)">15% of the goods total</strong> is applied. This covers vendor research, ordering, coordination, and accountability for the purchase. Purchased hardware and software are billed with Maryland&rsquo;s 6% sales tax.</p>
     </div>
 
     <div class="modifiers-row">
       <div class="mod-box">
         <h3 class="mod-title">Surcharges</h3>
         <div class="mod-list">
-          <div class="mod-row"><span class="mod-label">Evening Hours (Mon&ndash;Fri, after 7PM)</span><span class="mod-plus">+$5/hr</span></div>
-          <div class="mod-row"><span class="mod-label">Weekend Work (Sat &amp; Sun)</span><span class="mod-plus">+$5/hr</span></div>
-          <div class="mod-row"><span class="mod-label">Minor / Non-Federal Holidays</span><span class="mod-plus">+$5/hr</span></div>
-          <div class="mod-row"><span class="mod-label">Emergency / Unscheduled Urgent Work</span><span class="mod-plus">+$5/hr</span></div>
+          <div class="mod-row y26"><span class="mod-label">Evening Hours (Mon&ndash;Fri, after 7PM)</span><span class="mod-plus">+$5/hr</span></div>
+          <div class="mod-row y27"><span class="mod-label">Outside Standard Hours (Mon&ndash;Fri, before 8AM or after 7PM)</span><span class="mod-plus">+$10/hr</span></div>
+          <div class="mod-row"><span class="mod-label">Weekend Work (Sat &amp; Sun)</span><span class="mod-plus"><span class="y26">+$5/hr</span><span class="y27">+$10/hr</span></span></div>
+          <div class="mod-row"><span class="mod-label">Minor / Non-Federal Holidays</span><span class="mod-plus"><span class="y26">+$5/hr</span><span class="y27">+$10/hr</span></span></div>
+          <div class="mod-row"><span class="mod-label">Emergency Work</span><span class="mod-plus"><span class="y26">+$5/hr</span><span class="y27">+$15/hr</span></span></div>
           <div class="mod-row"><span class="mod-label">Travel Expenses</span><span class="mod-plus">Varies</span></div>
-          <div class="mod-row"><span class="mod-label">Major Federal Holidays</span><span class="mod-plus">2&times; Rate</span></div>
+          <div class="mod-row"><span class="mod-label">Major Holidays</span><span class="mod-plus">2&times; Rate</span></div>
+        </div>
+        <div class="mod-fine">
+          <span class="y27"><strong>Standard hours:</strong> Mon&ndash;Fri, 8AM&ndash;7PM. </span>Time-based surcharges apply only when you request work at those times, not when I choose to schedule project work after hours. <strong>Emergency</strong> means same-day or next-business-day work that requires me to set aside scheduled work. <strong>Major holidays:</strong> New Year&rsquo;s Day, Memorial Day, Independence Day, Labor Day, Thanksgiving, and Christmas.
         </div>
       </div>
       <div class="mod-box">
@@ -625,8 +675,14 @@
       </div>
     </div>
 
+    <div class="flat-box tax-box" style="margin-top:1.5rem;">
+      <h3>Maryland Sales Tax</h3>
+      <p>Prices above don&rsquo;t include sales tax. Since July 1, 2025, Maryland charges a <strong style="color:var(--accent)">3% sales tax</strong> on many IT services, including website design, custom programming, software installation, network and system design, data services, and IT consulting. When it applies, it&rsquo;s added as its own line on your invoice, with taxable and non-taxable work listed separately. Work that isn&rsquo;t on the state&rsquo;s list, such as hardware repair and upgrades, PC cleaning, training, and user guides, isn&rsquo;t taxed.</p>
+      <p><strong style="color:var(--dark)">Tax-exempt organizations:</strong> Nonprofits that hold a Maryland sales and use tax exemption certificate, and government agencies, don&rsquo;t pay sales tax. Please send your certificate number before work begins so I can keep it on file. The nonprofit discount above is separate and still applies.</p>
+    </div>
+
     <div class="services-note">
-      <strong>Rates subject to change with 30 days&rsquo; notice.</strong> Invoices are due within <strong>30 days of issue</strong>. Travel expenses may apply depending on distance and travel conditions — always discussed and agreed upon before work begins.
+      <strong>Rates subject to change with 60 days&rsquo; notice.</strong> Invoices are due within <strong>30 days of issue</strong>. Travel expenses may apply depending on distance and travel conditions — always discussed and agreed upon before work begins.
     </div>
   </div>
 </section>
@@ -663,7 +719,7 @@
         <div class="process-num">04</div>
         <div class="process-body">
           <div class="process-title">Invoice &amp; Services Document</div>
-          <p class="process-desc">After the work is complete, you receive a detailed invoice and a services rendered document outlining exactly what was done. This gives you a clear record to keep on file or share with stakeholders.</p>
+          <p class="process-desc">After the work is complete, you receive a detailed invoice and a services rendered document outlining exactly what was done. This gives you a clear record to keep on file or share with stakeholders. Taxable and non-taxable services are listed separately, with any Maryland sales tax shown on its own line.</p>
         </div>
       </div>
       <div class="process-step">
@@ -824,6 +880,14 @@
         <div class="faq-q">Can you help if I don&rsquo;t know what I need?</div>
         <p class="faq-a">Absolutely. Feel free to reach out and describe what you&rsquo;re dealing with — even if you&rsquo;re not sure what the problem is or what to ask for. Part of what I do is help figure that out.</p>
       </div>
+      <div class="faq-item">
+        <div class="faq-q">Do you charge sales tax?</div>
+        <p class="faq-a">Yes, where Maryland requires it. Since July 2025, Maryland taxes many IT services at 3%, including web design, custom programming, and software installation. It&rsquo;s shown as a separate line on your invoice. Nonprofits with a Maryland exemption certificate and government agencies are exempt.</p>
+      </div>
+      <div class="faq-item pre-only">
+        <div class="faq-q">Are your rates changing in 2027?</div>
+        <p class="faq-a">Yes. New rates take effect January 1, 2027. Use the 2026 / 2027 switch in <a href="#services" style="color:var(--accent);">Services &amp; Rates</a> to compare. Work completed through December 31, 2026 is billed at 2026 rates.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -862,11 +926,12 @@
           </div>
         </div>
         <div class="avail-box">
-          <h3 class="avail-title">Typical Availability</h3>
+          <h3 class="avail-title">Typical Availability<span class="y27 pre-only" style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--sage);"> &middot; 2027 rates</span></h3>
           <div class="avail-row"><span>In-Person</span><span>Mon&ndash;Fri, 8AM&ndash;5PM</span></div>
           <div class="avail-row"><span>Remote</span><span>Mon&ndash;Fri, 8AM&ndash;7PM</span></div>
-          <div class="avail-row"><span>Evening / Weekend</span><span>Available (+$5/hr surcharge)</span></div>
-          <div class="avail-row"><span>Emergency Work</span><span>Available (+$5/hr surcharge)</span></div>
+          <div class="avail-row y26"><span>Evening / Weekend</span><span>Available (+$5/hr surcharge)</span></div>
+          <div class="avail-row y27"><span>Early Morning / Evening / Weekend</span><span>Available (+$10/hr surcharge)</span></div>
+          <div class="avail-row"><span>Emergency Work</span><span>Available (<span class="y26">+$5/hr</span><span class="y27">+$15/hr</span> surcharge)</span></div>
           <div class="avail-row"><span>On-Site Service Area</span><span>Harford &amp; surrounding counties</span></div>
         </div>
       </div>
@@ -900,7 +965,7 @@
 
 <!-- FOOTER -->
 <footer>
-  <p>&copy; 2026 <strong>Garen Cooper</strong> &nbsp;&middot;&nbsp; IT Specialist &amp; Web Developer &nbsp;&middot;&nbsp; Jarrettsville, MD &nbsp;&middot;&nbsp; <span class="reveal-container"><button type="button" class="reveal-btn reveal-btn-sm" data-reveal="email" aria-label="Show email address">Show Email</button></span> &nbsp;&middot;&nbsp; <span class="reveal-container"><button type="button" class="reveal-btn reveal-btn-sm" data-reveal="phone" aria-label="Show phone number">Show Phone</button></span></p>
+  <p>&copy; <span id="footer-year">2026</span> <strong>Garen Cooper</strong> &nbsp;&middot;&nbsp; IT Specialist &amp; Web Developer &nbsp;&middot;&nbsp; Jarrettsville, MD &nbsp;&middot;&nbsp; <span class="reveal-container"><button type="button" class="reveal-btn reveal-btn-sm" data-reveal="email" aria-label="Show email address">Show Email</button></span> &nbsp;&middot;&nbsp; <span class="reveal-container"><button type="button" class="reveal-btn reveal-btn-sm" data-reveal="phone" aria-label="Show phone number">Show Phone</button></span></p>
 </footer>
 
 <!-- Honeypot trap: invisible to humans. Bots that blindly fill forms will trip this and all reveals get disabled. aria-hidden + tabindex=-1 keeps screen readers out. -->
@@ -1075,6 +1140,31 @@
         reveal(this);
       });
     }
+  })();
+
+  /* ============================================================
+     2026 / 2027 rate toggle + automatic footer year
+     (the <head> script already picked the starting year)
+     ============================================================ */
+  (function () {
+    var root = document.documentElement;
+    var btns = document.querySelectorAll('.rate-toggle button[data-year]');
+    function sync() {
+      var y = root.getAttribute('data-ry');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-year') === y ? 'true' : 'false');
+      }
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function () {
+        if (root.classList.contains('ry-locked')) return;
+        root.setAttribute('data-ry', this.getAttribute('data-year'));
+        sync();
+      });
+    }
+    sync();
+    var fy = document.getElementById('footer-year');
+    if (fy) fy.textContent = new Date().getFullYear();
   })();
 </script>
 </body>
